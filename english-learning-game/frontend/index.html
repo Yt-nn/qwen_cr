@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英语学习小游戏 - English Learning Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <h1>🎓 英语学习小游戏 🎮</h1>
+            <p class="subtitle">English Learning Game for Grades 1-6</p>
+        </header>
+
+        <!-- Grade Selection -->
+        <div v-if="currentView === 'grade-selection'" class="container grade-selection">
+            <h2>选择你的年级 / Select Your Grade</h2>
+            <div class="grade-grid">
+                <button 
+                    v-for="grade in grades" 
+                    :key="grade"
+                    @click="selectGrade(grade)"
+                    :class="['grade-btn', 'grade-' + grade]"
+                >
+                    <span class="grade-number">{{ grade }}</span>
+                    <span class="grade-label">年级</span>
+                    <span class="grade-icon">{{ getGradeIcon(grade) }}</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Learning Mode -->
+        <div v-if="currentView === 'learning'" class="container learning-mode">
+            <div class="mode-header">
+                <button @click="backToGrades" class="back-btn">← 返回</button>
+                <h2>📚 学习模式 - Grade {{ selectedGrade }}</h2>
+                <div class="mode-toggle">
+                    <button :class="{active: !isQuizMode}" @click="setMode('learning')">学习</button>
+                    <button :class="{active: isQuizMode}" @click="setMode('quiz')">测验</button>
+                </div>
+            </div>
+
+            <!-- Word Cards -->
+            <div v-if="!isQuizMode" class="word-cards">
+                <div 
+                    v-for="(word, index) in words" 
+                    :key="index"
+                    class="word-card"
+                    @click="speakWord(word.word)"
+                >
+                    <div class="word-emoji">{{ word.emoji }}</div>
+                    <div class="word-text">{{ word.word }}</div>
+                    <div class="word-translation">{{ word.translation }}</div>
+                    <div class="word-example">{{ word.example }}</div>
+                    <button class="speak-btn" @click.stop="speakWord(word.word)">🔊 发音</button>
+                </div>
+            </div>
+
+            <!-- Quiz Mode -->
+            <div v-if="isQuizMode" class="quiz-container">
+                <div class="quiz-card">
+                    <div class="quiz-question">{{ quizData.question }}</div>
+                    <div class="quiz-options">
+                        <button 
+                            v-for="(option, index) in quizData.options" 
+                            :key="index"
+                            @click="checkAnswer(option)"
+                            :class="['option-btn', getOptionClass(option)]"
+                        >
+                            {{ option }}
+                        </button>
+                    </div>
+                    <div v-if="quizResult" :class="['result-message', quizResult.correct ? 'correct' : 'incorrect']">
+                        {{ quizResult.message }}
+                        <div v-if="!quizResult.correct" class="correct-answer">
+                            正确答案：{{ quizData.correct_answer }}
+                        </div>
+                    </div>
+                    <button v-if="quizResult" @click="nextQuestion" class="next-btn">下一题 →</button>
+                </div>
+                <div class="score-board">
+                    <div>得分：<span class="score">{{ score }}</span></div>
+                    <div>正确：<span class="correct">{{ correctCount }}</span></div>
+                    <div>错误：<span class="wrong">{{ wrongCount }}</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Success Animation -->
+        <div v-if="showSuccess" class="success-overlay">
+            <div class="success-animation">🎉</div>
+            <div class="success-text">太棒了！</div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
